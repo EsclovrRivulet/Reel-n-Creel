@@ -9,8 +9,6 @@ import io.github.esclovrrivulet.creel.CreelMod;
 import io.github.esclovrrivulet.creel.fish.Species;
 import io.github.esclovrrivulet.creel.fish.SwimRig;
 
-/** Any fish: the geometry is the species' generated layer (FishLayers), the swim its body shape's rig (FishTable), moved by FishSwim,
- *  which looks the rig's parts up once, here, when the model is built. */
 public class FishModel extends EntityModel<LivingEntityRenderState> {
     private final FishSwim swim;
 
@@ -25,7 +23,7 @@ public class FishModel extends EntityModel<LivingEntityRenderState> {
 
     @Override
     public void setupAnim(LivingEntityRenderState state) {
-        super.setupAnim(state);                                   // back to the rest pose the layer gives
+        super.setupAnim(state);
         this.swim.swim(state.isInWater, state.ageInTicks);
     }
 }

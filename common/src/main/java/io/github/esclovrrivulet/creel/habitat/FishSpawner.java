@@ -26,16 +26,6 @@ import java.util.List;
 import java.util.Map;
 import io.github.esclovrrivulet.creel.compat.Compat;
 
-/** The mod's own fish spawner, the only way our fish appear on their own (docs/HABITAT.md section 4). Vanilla's spawner and spawn lists
- *  never see them: every fish of ours is in category MISC, which vanilla's spawner and caps ignore, and despawns as vanilla's fish do
- *  (FishEntity.checkDespawn).
- *
- *  Every INTERVAL ticks, for each player (not spectators, spawn_mobs on): one entity query over the RANGE box, bucketed by size class;
- *  then, for each class under its budget (Budgets), one attempt: up to SAMPLES random columns MIN_DISTANCE to MAX_DISTANCE away, kept
- *  until one's water suits at least one species of the class; there one species is chosen by weight and one whole school of it
- *  placed. As vanilla's spawner does, a school may land beside another and a species may come again (the owner's choice,
- *  2026-11-13: the earlier spacing and variety rules made the water look like a mix of everything).
- *  Between the marks only the tick counter runs. */
 public final class FishSpawner {
     public static final int RANGE = 64;
     public static final int MIN_DISTANCE = 24;
@@ -44,7 +34,6 @@ public final class FishSpawner {
     public static final int SAMPLES = 6;
     private static int ticks;
 
-    /** the species of each size class, in table order */
     private static final Map<SizeClass, List<Species>> BY_CLASS = new EnumMap<>(SizeClass.class);
 
     static {
@@ -62,7 +51,6 @@ public final class FishSpawner {
         return BY_CLASS.get(c);
     }
 
-    /** at the end of every server tick (CreelMod.onEndServerTick) */
     public static void tick(MinecraftServer server) {
         if (++ticks < INTERVAL) {
             return;
@@ -76,7 +64,6 @@ public final class FishSpawner {
         }
     }
 
-    /** the school size a species is drawn from: alone when solitary, else its own school from its data, else its class's */
     public static int[] schoolRange(Species s, FishHabitat h) {
         if (!s.schools()) {
             return new int[] {1, 1};
@@ -88,7 +75,6 @@ public final class FishSpawner {
         return new int[] {b.schoolMin(), b.schoolMax()};
     }
 
-    /** the top of schoolRange, with no array (FishEntity.getMaxSchoolSize asks it often) */
     public static int schoolMax(Species s, FishHabitat h) {
         if (!s.schools()) {
             return 1;
@@ -99,8 +85,6 @@ public final class FishSpawner {
         return Budgets.get(SizeClass.of(s)).schoolMax();
     }
 
-    /** Our fish round a point, from one entity query: every fish of ours within RANGE by size class (for the test hooks' census),
-     *  and how many of them count against the budget (those not named or kept, as vanilla's caps count). */
     public record Present(Map<SizeClass, List<FishEntity>> fish, Map<SizeClass, Integer> counted) {
         public List<FishEntity> of(SizeClass c) {
             return this.fish.get(c);
@@ -127,16 +111,14 @@ public final class FishSpawner {
                     counted.merge(k, 1, Integer::sum);
                 }
             } else if (a.getType() == Compat.SALMON && free) {
-                counted.merge(SizeClass.SALMON, 1, Integer::sum);     // vanilla's salmon share the salmon run's budget
+                counted.merge(SizeClass.SALMON, 1, Integer::sum);
             }
         }
         return new Present(fish, counted);
     }
 
-    /** one school placed, for the test hook; species is null for a school of vanilla's salmon */
     public record Placed(SizeClass sizeClass, Species species, BlockPos spot, int size) {}
 
-    /** One interval's work round a point (a player): the query, then one attempt for each class under budget. Returns the schools placed. */
     public static List<Placed> step(ServerLevel level, Vec3 c, RandomSource r) {
         Present present = present(level, c);
         List<Placed> out = new ArrayList<>(2);
@@ -203,13 +185,8 @@ public final class FishSpawner {
         return false;
     }
 
-    /** a sampled spot and the water column read through it (Habitat.read takes it, so the column is not scanned twice) */
     private record Spot(BlockPos pos, Water.Column col) {}
 
-    /** A random spot of loaded water MIN_DISTANCE to MAX_DISTANCE from the point: a column at a random angle and distance, its surface
-     *  (the highest block that is not air, or the water under up to four blocks of ice), a random height in its water. Null if none.
-     *  The column is the one read from the surface: from the spot it would read the same surface and depth (a column deeper than
-     *  Water's scan reads deeper from a lower spot, but both are far past every depth the habitat rules compare). */
     private static Spot sampleSpot(ServerLevel level, Vec3 c, RandomSource r) {
         double a = r.nextDouble() * Math.PI * 2;
         double d = MIN_DISTANCE + r.nextDouble() * (MAX_DISTANCE - MIN_DISTANCE);
@@ -232,7 +209,6 @@ public final class FishSpawner {
         return dist < MIN_DISTANCE * MIN_DISTANCE || dist > MAX_DISTANCE * MAX_DISTANCE ? null : new Spot(spot, col);
     }
 
-    /** The species for a spot: by weight among the class's species that suit it (the fish already in range do not change it). */
     public static Species choose(Habitat.Reading reading, List<Species> candidates, RandomSource r) {
         List<Species> fits = new ArrayList<>();
         List<Double> weights = new ArrayList<>();
@@ -259,12 +235,8 @@ public final class FishSpawner {
         return fits.getLast();
     }
 
-    /** Vanilla's salmon in the salmon run (the owner's choice, 2026-11-13: an equal chance among the salmon, not the common one).
-     *  Vanilla's spawner no longer places salmon (data/creel/vanilla_caps.json gives it a cap of 0); ours does, at the spots our
-     *  salmon suit, as one more kind with the same weight as each of ours. */
     public static final double VANILLA_SALMON_WEIGHT = 10;
 
-    /** whether vanilla's salmon win this spot: its weight against the summed weights of our salmon that suit it */
     public static boolean vanillaSalmonTurn(Habitat.Reading reading, List<Species> candidates, RandomSource r) {
         double ours = 0;
         for (Species s : candidates) {
@@ -276,13 +248,10 @@ public final class FishSpawner {
         return ours > 0 && r.nextDouble() * (ours + VANILLA_SALMON_WEIGHT) < VANILLA_SALMON_WEIGHT;
     }
 
-    /** a species' weight (its habitat data's) */
     public static double weight(Species s, FishHabitat h) {
         return h.weight();
     }
 
-    /** Places a whole school of n round a spot of water, the first fish at the spot itself leading the rest (as vanilla's school
-     *  spawning does), each in water with room for it; if room is not found for all n, nothing is placed. Returns n or 0. */
     public static <T extends Mob> int placeSchool(ServerLevel level, EntityType<T> type, BlockPos at, int n, RandomSource r) {
         List<BlockPos> spots = new ArrayList<>(n);
         if (!fits(level, type, at)) {

@@ -13,10 +13,6 @@ import io.github.esclovrrivulet.creel.compat.ClientCompat;
 
 import java.lang.reflect.Method;
 
-/** (1.0.0, for the 1.21.1 port) What client.RodPose reads of the frame's camera: where it is, how it is turned, the world's and the
- *  hand's fields of view, and the frame's view bobbing. Moved here out of RodPose unchanged, so that RodPose's arithmetic is one file
- *  for every Minecraft version: 1.21.1 has no render states and keeps its own copy of this class
- *  (versions/1.21.1/common/src/main/java/.../client/RodView.java), with the same members. Render thread only. */
 final class RodView {
     private RodView() {}
 
@@ -31,36 +27,28 @@ final class RodView {
         return ClientCompat.gameRenderState(mc.gameRenderer).levelRenderState.cameraRenderState;
     }
 
-    /** whether the frame's camera is known (none before the first frame) */
     static boolean known(Minecraft mc) {
         return camera(mc) != null;
     }
 
-    /** the hand's field of view this frame, in degrees (0 when the game has not set it) */
     static float hudFov(Minecraft mc) {
         return camera(mc).hudFov;
     }
 
-    /** the world's field of view, in degrees */
     static double fov(Minecraft mc) {
         return ClientCompat.mainCamera(mc.gameRenderer).getFov();
     }
 
-    /** the camera's turn, as the world is drawn with it (null when unknown) */
     static Matrix4fc viewRotation(Minecraft mc) {
         CameraRenderState cam = camera(mc);
         return cam == null ? null : cam.viewRotationMatrix;
     }
 
-    /** the camera's place in the world (null when unknown) */
     static Vec3 position(Minecraft mc) {
         CameraRenderState cam = camera(mc);
         return cam == null ? null : cam.pos;
     }
 
-    /** the world's bob and hurt tilt this frame, by the game's own methods; null when they cannot be called. The matrix returned is a
-     *  scratch one (render thread), good until the next call. The methods are reached by reflection, not an @Invoker, so that a
-     *  missing or changed method only drops the bob from the line's start (the fallback) instead of failing the mod. */
     static Matrix4f bob(Minecraft mc) {
         if (!reflected) {
             reflected = true;
@@ -80,7 +68,7 @@ final class RodView {
         try {
             PoseStack stack = BOB_STACK;
             while (!stack.isEmpty()) {
-                stack.popPose();            // nothing the game's methods do pushes, but a pose left pushed must not carry over
+                stack.popPose();
             }
             stack.setIdentity();
             BOB_ARGS[0] = camera(mc);

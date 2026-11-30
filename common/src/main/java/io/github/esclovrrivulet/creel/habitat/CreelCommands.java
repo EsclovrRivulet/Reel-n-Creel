@@ -36,14 +36,6 @@ import java.util.Set;
 import java.util.TreeMap;
 import io.github.esclovrrivulet.creel.compat.Compat;
 
-/** /creel (permission level 2), the mod's readings in words (docs/HABITAT.md section 8):
- *  water [pos]    the class, band and grade where the player stands or looks (or at pos), and the fish that could appear there, by size
- *                 class with their weights; returns the grade (0 none, 1 narrow, 2 open, 3 deep)
- *  census [pos]   our fish nearby by species, the five budgets in use and vanilla's water-ambient pool; returns our fish counted
- *  biomes         every biome in the registry with the class and bands the mod reads for it, then a summary; returns the biome count
- *  summon <fish> [size]   see entity.SummonCommand (docs/SIZES.md)
- *  0.16.5: the test-only subcommands (fits, spawnlist, spawnfill, spawnfaults, vanillacap, salmonshare, sizes, buckettest, resave,
- *  bite, fightstate, fishtest) are in the test-only jar (test/creeltest, habitat.CreelTestCommands), which adds them to this /creel */
 public final class CreelCommands {
     private CreelCommands() {}
 
@@ -58,7 +50,7 @@ public final class CreelCommands {
                 .then(Commands.argument("pos", BlockPosArgument.blockPos())
                     .executes(ctx -> census(ctx.getSource(), Vec3.atCenterOf(BlockPosArgument.getBlockPos(ctx, "pos"))))))
             .then(Commands.literal("biomes").executes(ctx -> biomes(ctx.getSource())));
-        SummonCommand.addTo(root, CreelCommands::lookedAt);      // summon (docs/SIZES.md)
+        SummonCommand.addTo(root, CreelCommands::lookedAt);
         dispatcher.register(root);
     }
 
@@ -66,7 +58,6 @@ public final class CreelCommands {
         source.sendSuccess(() -> Component.literal(text), false);
     }
 
-    /** the water block a player looks at within 64 blocks, else where the source stands */
     private static BlockPos lookedAt(CommandSourceStack source) {
         if (source.getEntity() instanceof ServerPlayer player) {
             HitResult hit = player.pick(64.0, 1.0F, true);

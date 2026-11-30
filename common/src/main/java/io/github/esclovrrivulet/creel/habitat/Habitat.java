@@ -27,44 +27,33 @@ import java.util.Optional;
 import java.util.function.Predicate;
 import io.github.esclovrrivulet.creel.compat.Compat;
 
-/** Reads a spot of water: its class (section 2), temperature band (section 3) and grade (section 1), and what a biome can offer before
- *  its water is seen. No biome is ever named: classes come from shared biome tags and the water itself, bands from the
- *  world's climate, and the creel tags overrule either. */
 public final class Habitat {
     private Habitat() {}
 
-    // the mod's own override tags (data/creel/tags/worldgen/biome/...), empty as shipped
     public static final TagKey<Biome> NO_FISH = tag(CreelMod.MOD_ID, "no_fish");
     public static final TagKey<Biome> CLASS_SWAMP = tag(CreelMod.MOD_ID, "class/swamp");
     public static final TagKey<Biome> CLASS_COAST = tag(CreelMod.MOD_ID, "class/coast");
     public static final TagKey<Biome> CLASS_HIGHLAND = tag(CreelMod.MOD_ID, "class/highland");
     private static final List<TagKey<Biome>> WATER_TAGS = List.of(tag(CreelMod.MOD_ID, "water/cold"), tag(CreelMod.MOD_ID, "water/cool"),
         tag(CreelMod.MOD_ID, "water/temperate"), tag(CreelMod.MOD_ID, "water/warm"));
-    // the shared convention biome tags (namespace "c") that mods and both loaders fill; the same ids as Fabric's ConventionalBiomeTags
     private static final TagKey<Biome> C_IS_CAVE = tag("c", "is_cave"), C_IS_UNDERGROUND = tag("c", "is_underground"),
         C_IS_DEEP_OCEAN = tag("c", "is_deep_ocean"), C_IS_OCEAN = tag("c", "is_ocean"), C_IS_BEACH = tag("c", "is_beach"),
         C_IS_STONY_SHORES = tag("c", "is_stony_shores"), C_IS_SWAMP = tag("c", "is_swamp"), C_IS_MOUNTAIN = tag("c", "is_mountain");
 
-    /** sea water shallower than this is coast, deeper than DEEP_SEA is deep sea (section 2) */
     public static final int COAST_DEPTH = 8, DEEP_SEA_DEPTH = 20;
-    /** fresh water whose surface stands this far above sea level is highland */
     public static final int HIGHLAND_RISE = 40;
 
     private static TagKey<Biome> tag(String ns, String path) {
         return TagKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath(ns, path));
     }
 
-    /** What a biome's tags make of its water, before the water itself is looked at. */
     public enum Kind {
-        /** no fish (creel:no_fish, or a cave biome) */
         NONE(List.of()),
         SWAMP(List.of(Place.SWAMP)),
         COAST(List.of(Place.COAST)),
         HIGHLAND(List.of(Place.HIGHLAND)),
         DEEP_SEA(List.of(Place.DEEP_SEA)),
-        /** an ocean biome: coast, ocean or deep sea by the depth of the water */
         SEA(List.of(Place.COAST, Place.OCEAN, Place.DEEP_SEA)),
-        /** any other land or river biome: fresh, or highland when the surface stands high */
         LAND(List.of(Place.FRESH, Place.HIGHLAND));
 
         public final List<Place> places;
@@ -73,7 +62,6 @@ public final class Habitat {
             this.places = places;
         }
 
-        /** the class of water with this column (surface and depth) in a biome of this kind */
         public Place place(Water.Column col, int seaLevel) {
             return switch (this) {
                 case NONE -> null;
@@ -87,8 +75,6 @@ public final class Habitat {
         }
     }
 
-    /** the biome's kind from its tags, overrides first: creel:no_fish, creel:class/*, then caves (no fish: their water is vanilla's
-     *  axolotls' and glow squid's), deep ocean, ocean, beach and stony shore (coast), swamp, mountain; anything else is land */
     public static Kind kind(Predicate<TagKey<Biome>> is) {
         if (is.test(NO_FISH)) {
             return Kind.NONE;
@@ -127,7 +113,6 @@ public final class Habitat {
         return kind(biome::is);
     }
 
-    /** the band a creel:water/* tag sets, or null */
     public static Band tagBand(Predicate<TagKey<Biome>> is) {
         for (int i = 0; i < WATER_TAGS.size(); i++) {
             if (is.test(WATER_TAGS.get(i))) {
@@ -137,25 +122,19 @@ public final class Habitat {
         return null;
     }
 
-    // climate samplers, one per level, made the first time a level is asked (empty when its generator has no multi-noise climate)
     private static final Map<ResourceKey<Level>, Optional<Climate.Sampler>> SAMPLERS = new HashMap<>();
 
     public static void clearCaches() {
         SAMPLERS.clear();
     }
 
-    /** the level's climate sampler: any noise generator has one (terrain mods often wrap the multi-noise biome source, so the biome
-     *  source is not what is asked); flat and debug worlds have none and fall back to the biome's own temperature */
     public static Climate.Sampler sampler(ServerLevel level) {
         return SAMPLERS.computeIfAbsent(level.dimension(), k -> level.getChunkSource().getGenerator() instanceof NoiseBasedChunkGenerator
             ? Optional.of(Compat.climateSampler(level.getChunkSource().randomState())) : Optional.empty()).orElse(null);
     }
 
-    /** the band at a spot, and where it came from */
     public record BandReading(Band band, String source, double climate) {}
 
-    /** the world's climate temperature at the spot (the multi-noise value, -1 to 1), falling back to the biome's own temperature where
-     *  the generator has none; highland water reads one band colder; a creel:water/* tag overrules all of it */
     public static BandReading band(ServerLevel level, BlockPos pos, Holder<Biome> biome, Place place) {
         Band tagged = tagBand(biome::is);
         if (tagged != null) {
@@ -181,7 +160,6 @@ public final class Habitat {
         return new BandReading(band, source, t);
     }
 
-    /** everything the mod reads at a spot */
     public record Reading(Holder<Biome> biome, Kind kind, Water.Column column, Place place, BandReading band, Grade grade) {
         public boolean suits(FishHabitat h) {
             return h != null && this.place != null && h.accepts(this.place, this.band.band(), this.grade, this.column.depth());
@@ -192,7 +170,6 @@ public final class Habitat {
         return read(level, pos, Water.column(level, pos));
     }
 
-    /** read with the water column through pos already read (Water.column, null when pos holds no water) */
     public static Reading read(ServerLevel level, BlockPos pos, Water.Column col) {
         Holder<Biome> biome = level.getBiome(pos);
         Kind kind = kind(biome);
@@ -203,11 +180,7 @@ public final class Habitat {
         return new Reading(biome, kind, col, place, band(level, pos, biome, place), Water.grade(level, pos, col));
     }
 
-    /** What a biome can offer before any water is seen: its kind, the bands it can hold (a creel:water tag, else its climate span in the
-     *  overworld, else for a sea every band, else its own temperature's band and the ones either side) and where they came from. Used
-     *  by /creel biomes. */
     public record Offer(Kind kind, EnumSet<Band> bands, String source, boolean tagged) {
-        /** whether any class and band of this biome suits the fish (highland one band colder, unless a tag set the band) */
         public boolean takes(FishHabitat h) {
             for (Place p : this.kind.places) {
                 for (Band b : this.bands) {
@@ -251,11 +224,6 @@ public final class Habitat {
         return new Offer(kind, EnumSet.range(lo, hi), "biome temperature " + baseTemperature + ", one band either side", false);
     }
 
-    /** The spawn test for our fish (SpawnPlacements). Vanilla's spawner never places them (their category is MISC and they are in no
-     *  spawn list); this only matters if another mod or a pack asks for a natural spawn of one: then the spot must suit the species,
-     *  cheapest checks first (the species' data, the biome's tags against its classes, the water column and its depth, the climate,
-     *  last the grade).
-     *  Spawns that are not natural (spawners, commands, eggs) only need water, which vanilla's IN_WATER placement checks. */
     public static boolean canSpawn(EntityType<FishEntity> type, ServerLevelAccessor accessor, EntitySpawnReason reason, BlockPos pos, RandomSource random) {
         if (reason != EntitySpawnReason.NATURAL && reason != EntitySpawnReason.CHUNK_GENERATION) {
             return true;

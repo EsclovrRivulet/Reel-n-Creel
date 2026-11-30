@@ -8,9 +8,6 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Invoker;
 
-/** (1.21.1 build only, called by the Fabric entry point) Vanilla's SpawnPlacements.register is private. On 26.x the Fabric build calls
- *  it by reflection under Mojang's name; Fabric runs 1.21.1 with its own names (intermediary), so here an invoker, which Loom's
- *  remapping resolves. (NeoForge registers placements through its own event, RegisterSpawnPlacementsEvent.) */
 @Mixin(SpawnPlacements.class)
 public interface SpawnPlacementsAccessor {
     @Invoker("register")

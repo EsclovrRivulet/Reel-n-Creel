@@ -19,32 +19,17 @@ import java.util.ArrayList;
 import java.util.List;
 import io.github.esclovrrivulet.creel.compat.Compat;
 
-/** (0.19.0, docs/FISHING.md "Landing") Where a landed fish goes when the hand without the rod holds something to take it, so that a
- *  fish landed from a boat at sea, which the arc would drop back into the water, is not lost. Called once, from CastingHook.land, on
- *  the server; nothing runs per tick.
- *  - A water bucket: the fish goes into it alive, by vanilla's own pickup (Bucketable.bucketMobPickup, exactly what using the bucket
- *    on the fish does: its bucket item, the fill sound, the filled-bucket trigger, creative mode).
- *  - One shulker box (any colour) or one bundle: the fish becomes what a player's kill of it drops, rolled from its own loot table as
- *    LivingEntity.dropFromLootTable rolls it (while it is still alive and in the world: our tables read its size), put into the
- *    container; whatever does not fit is thrown to the player as the treasure is (Treasure.toss); the kill's experience comes as an
- *    orb at the player; the fish is then discarded (no death, no second drops).
- *  Anything else, a stack of more than one, or no rod hand: the fish is left to the old landing. */
 public final class CatchInto {
-    /** a shulker box's slots (ShulkerBoxBlockEntity.CONTAINER_SIZE) */
     static final int BOX_SLOTS = 27;
 
-    /** for the tests: copies of the drops the last fish taken into a container gave, before they were put in */
     static List<ItemStack> lastDrops = List.of();
 
     private CatchInto() {}
 
-    /** the hand that does not hold the rod, or null when the rod is in neither */
     static InteractionHand otherHand(InteractionHand rodHand) {
         return rodHand == null ? null : rodHand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
     }
 
-    /** At the landing, the fish lifted out but not flung: returns true when the other hand took it (then it is gone), false when it is
-     *  left to the old landing (nothing was changed) */
     static boolean take(ServerLevel level, Player player, InteractionHand rodHand, AbstractFish fish) {
         InteractionHand other = otherHand(rodHand);
         if (other == null) {
@@ -58,7 +43,6 @@ public final class CatchInto {
         if (held.getCount() != 1 || !(bundle || Compat.isShulkerBox(held))) {
             return false;
         }
-        // as vanilla's kill (LivingEntity.shouldDropLoot): no drops from a baby or with mob drops off; then it is landed alive instead
         if (fish.isBaby() || !level.getGameRules().get(GameRules.MOB_DROPS)) {
             return false;
         }
@@ -77,11 +61,9 @@ public final class CatchInto {
             Treasure.toss(level, fish, player, s);
         }
         if (bundle && notIn < total) {
-            // vanilla's sound of putting something into a bundle (BundleItem.playInsertSound), heard by the player too
             level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.BUNDLE_INSERT, SoundSource.PLAYERS, 0.8F,
                 0.8F + level.getRandom().nextFloat() * 0.4F);
         }
-        // a player's kill gives its experience (LivingEntity.dropExperience, with the kill's enchantment effects), as an orb at the player
         if (fish.shouldDropExperience()) {
             int xp = fish.getExperienceReward(level, player);
             if (xp > 0) {
@@ -92,8 +74,6 @@ public final class CatchInto {
         return true;
     }
 
-    /** the fish's own loot table rolled as a kill by this player (LivingEntity.dropFromLootTable: the fish, where it is, a player's
-     *  attack, the player as the last to hurt it and their luck), into a list instead of the world */
     private static List<ItemStack> drops(ServerLevel level, Player player, AbstractFish fish) {
         List<ItemStack> out = new ArrayList<>();
         Compat.killDrops(level, player, fish, s -> {
@@ -104,7 +84,6 @@ public final class CatchInto {
         return out;
     }
 
-    /** into a bundle as vanilla's bundle takes items (BundleContents.Mutable.tryInsert: by weight); returns what did not go in */
     private static List<ItemStack> intoBundle(ItemStack bundle, List<ItemStack> drops) {
         BundleContents.Mutable contents = Compat.mutable(bundle.getOrDefault(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY));
         List<ItemStack> left = new ArrayList<>();
@@ -123,8 +102,6 @@ public final class CatchInto {
         return left;
     }
 
-    /** into a shulker box's 27 slots: first onto stacks of the same item up to its stack size, then into empty slots; returns what did
-     *  not go in (the box is left untouched when nothing did) */
     private static List<ItemStack> intoBox(ItemStack box, List<ItemStack> drops) {
         NonNullList<ItemStack> slots = NonNullList.withSize(BOX_SLOTS, ItemStack.EMPTY);
         box.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(slots);

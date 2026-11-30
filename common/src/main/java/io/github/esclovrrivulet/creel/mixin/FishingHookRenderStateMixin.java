@@ -5,7 +5,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import io.github.esclovrrivulet.creel.client.RodLineState;
 
-/** Client only: on vanilla's fishing hook render state, whether its line is one of our rods' and how taut it is drawn (client.RodLineState). */
 @Mixin(FishingHookRenderState.class)
 public abstract class FishingHookRenderStateMixin implements RodLineState {
     @Unique

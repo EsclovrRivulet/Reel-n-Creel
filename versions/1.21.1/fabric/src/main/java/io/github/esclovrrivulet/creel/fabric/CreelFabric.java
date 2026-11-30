@@ -27,15 +27,10 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 
-/** CreelFabric for MINECRAFT 1.21.1 (replaces fabric/.../CreelFabric.java in the 1.21.1 build): the same steps in the same order,
- *  through 1.21.1's Fabric API. Two differ: the data reload listeners go through Fabric's ResourceManagerHelper, each under its id (the
- *  26.x build's ResourceLoader is newer), and the spawn placements through an invoker of vanilla's private SpawnPlacements.register
- *  (mixin.SpawnPlacementsAccessor), since Fabric runs 1.21.1 with its own names and the 26.x build's reflection by Mojang's name would
- *  find nothing. */
 public class CreelFabric implements ModInitializer {
     @Override
     public void onInitialize() {
-        CreelMod.registerBlocks((id, block) -> Registry.register(BuiltInRegistries.BLOCK, id, block));      // 0.22.0: Fish Spawn
+        CreelMod.registerBlocks((id, block) -> Registry.register(BuiltInRegistries.BLOCK, id, block));
         CreelMod.registerEntityTypes((id, type) -> Registry.register(BuiltInRegistries.ENTITY_TYPE, id, type));
         for (CreelMod.SpawnPlacement p : CreelMod.spawnPlacements()) {
             SpawnPlacementsAccessor.creel$register(p.type(), p.placementType(), p.heightmap(), p.predicate());
@@ -51,7 +46,7 @@ public class CreelFabric implements ModInitializer {
         ServerLifecycleEvents.SERVER_STARTING.register(CreelMod::onServerStarting);
         UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
             CreelMod.onUseEntity(player, level, entity);
-            return InteractionResult.PASS;          // never takes the interaction: vanilla's own runs on
+            return InteractionResult.PASS;
         });
         ServerTickEvents.END_SERVER_TICK.register(CreelMod::onEndServerTick);
         ServerEntityEvents.ENTITY_LOAD.register(CreelMod::onEntityLoad);
@@ -60,8 +55,6 @@ public class CreelFabric implements ModInitializer {
         ServerLifecycleEvents.SERVER_STOPPED.register(CreelMod::onServerStopped);
         CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> CreelMod.registerCommands(dispatcher));
 
-        // Fabric's builder places a mod's tab among the pages; the tab is filled through Fabric's entries, since vanilla's
-        // CreativeModeTab.Output is not open to a mod's own displayItems
         CreelMod.registerCreativeTab(FabricItemGroup.builder(), (id, tab) -> Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id, tab));
         ItemGroupEvents.modifyEntriesEvent(CreelMod.CREATIVE_TAB).register(entries -> {
             for (ItemStack stack : CreelMod.creativeTabContents()) {
@@ -70,7 +63,6 @@ public class CreelFabric implements ModInitializer {
         });
     }
 
-    /** one of our listeners as Fabric's ResourceManagerHelper takes it: under its id, the work its own */
     private static IdentifiableResourceReloadListener withId(ResourceLocation id, PreparableReloadListener listener) {
         return new IdentifiableResourceReloadListener() {
             @Override

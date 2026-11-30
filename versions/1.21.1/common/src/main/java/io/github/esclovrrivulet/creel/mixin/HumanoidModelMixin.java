@@ -17,11 +17,6 @@ import io.github.esclovrrivulet.creel.client.RodAnim;
 import io.github.esclovrrivulet.creel.compat.ClientBridge;
 import io.github.esclovrrivulet.creel.fishing.CastingRodItem;
 
-/** HumanoidModelMixin for MINECRAFT 1.21.1 (replaces the base copy in the 1.21.1 build; what it does is described there). 1.21.1's
- *  model is set up from the entity itself, setupAnim(entity, limb swing, limb amount, age in ticks, head yaw, head pitch), with the arm
- *  poses on the model (26.x: on the render state). 26.x's state.ticksUsingItem is the entity's ticks of use plus the partial tick
- *  (LivingEntity.getTicksUsingItem(partialTick)); here the partial tick is the age's fraction (the renderer passes the entity's tick
- *  count plus the partial tick as the age). THROW_SPEAR is 26.x's THROW_TRIDENT, the same pose. */
 @Mixin(HumanoidModel.class)
 public abstract class HumanoidModelMixin {
     @Shadow
@@ -50,8 +45,6 @@ public abstract class HumanoidModelMixin {
         if (pose != HumanoidModel.ArmPose.THROW_SPEAR || stack == null || !(stack.getItem() instanceof CastingRodItem)) {
             return;
         }
-        // THROW_SPEAR left it at (arm * 0.5 - PI); the holding pose, ITEM, is (arm * 0.5 - PI / 10), 0.9 PI further down: from there
-        // the arm is raised by up to ARM_DRAW_DEGREES as the charge builds
         float drawn = RodAnim.armEase(ticksUsingItem / RodAnim.CHARGE_TICKS) * RodAnim.ARM_DRAW_DEGREES * Mth.DEG_TO_RAD;
         arm.xRot += Mth.PI * 0.9F - drawn;
     }

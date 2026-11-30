@@ -20,10 +20,6 @@ import java.util.List;
 import java.util.Locale;
 import io.github.esclovrrivulet.creel.compat.Compat;
 
-/** /creel summon (docs/SIZES.md), registered under /creel by habitat.CreelCommands (0.16.5: moved out of SizeCommands, whose test
- *  subcommands now live in the test-only jar, test/creeltest):
- *  summon <fish> [small|ordinary|large|trophy]   that fish where the player stands, or in the water block looked at; with a size,
- *                 exactly that size (no wobble), else rolled as any fish's; returns 1 */
 public final class SummonCommand {
     private SummonCommand() {}
 
@@ -40,7 +36,6 @@ public final class SummonCommand {
                         StringArgumentType.getString(ctx, "size"))))));
     }
 
-    /** a fish in words: name, species, size and factor, hitbox and health (also used by the test commands, test/creeltest) */
     static String describe(FishEntity f) {
         return f.getName().getString() + " (" + f.species().id() + ", " + f.size().key + String.format(Locale.ROOT, " x%.3f", f.sizeFactor())
             + String.format(Locale.ROOT, ", hitbox %.3f x %.3f, health %.0f of %.0f)", f.getBbWidth(), f.getBbHeight(), f.getHealth(), f.getMaxHealth());

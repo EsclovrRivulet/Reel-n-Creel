@@ -20,8 +20,6 @@ import java.util.List;
 import java.util.Map;
 import io.github.esclovrrivulet.creel.compat.Compat;
 
-/** Which temperature bands each biome can have in the overworld: the span of the climate temperature over all the places the overworld
- *  generator puts it (its multi-noise parameter list). Used by /creel biomes, to show what each biome can offer. A biome the list does not hold (or a generator without one) has no entry. */
 public final class ClimateTable {
     private static final Logger LOG = LoggerFactory.getLogger("creel");
     private static RegistryAccess cachedFor;
@@ -31,7 +29,6 @@ public final class ClimateTable {
 
     private ClimateTable() {}
 
-    /** forgets the cached table, so a stopped server's registries are not kept (CreelMod, on SERVER_STOPPED) */
     public static synchronized void clear() {
         cached = null;
         cachedFor = null;
@@ -45,7 +42,6 @@ public final class ClimateTable {
         return cached;
     }
 
-    /** the bands the biome's climate spans, or null when the overworld's parameter list does not place it */
     public EnumSet<Band> bands(ResourceKey<Biome> key) {
         long[] s = this.spans.get(key);
         return s == null ? null : EnumSet.range(Band.ofSpanMin(s[0]), Band.ofSpanMax(s[1]));
@@ -55,8 +51,6 @@ public final class ClimateTable {
         return this.spans.size();
     }
 
-    /** The multi-noise biome source behind a source some mod has wrapped round it (a biome-injecting mod may replace the overworld's
-     *  source with its own that delegates to the original): the wrapper's fields are searched, a few levels deep. */
     private static BiomeSource unwrap(BiomeSource source, int depth) {
         if (source instanceof MultiNoiseBiomeSource || depth > 3) {
             return source;
@@ -75,7 +69,6 @@ public final class ClimateTable {
                         }
                     }
                 } catch (Exception | LinkageError e) {
-                    // not readable: try the next field
                 }
             }
         }
@@ -95,7 +88,6 @@ public final class ClimateTable {
             if (!(source instanceof MultiNoiseBiomeSource)) {
                 return t;
             }
-            // the parameter list is private to the biome source; 26.3 runs with Mojang's names, so it is read by name
             Climate.ParameterList<Holder<Biome>> list = Compat.biomeParameters((MultiNoiseBiomeSource) source);
             List<Pair<Climate.ParameterPoint, Holder<Biome>>> values = list.values();
             for (Pair<Climate.ParameterPoint, Holder<Biome>> p : values) {

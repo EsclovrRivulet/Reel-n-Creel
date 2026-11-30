@@ -8,7 +8,6 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 import java.util.List;
 import java.util.Set;
 
-/** Applies a compatibility mixin only when the mod it is for is loaded (creel.compat.mixins.json). */
 public class CompatPlugin implements IMixinConfigPlugin {
     @Override
     public void onLoad(String mixinPackage) {

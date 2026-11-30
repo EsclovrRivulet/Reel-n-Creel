@@ -42,32 +42,12 @@ import java.util.ArrayList;
 import java.util.List;
 import io.github.esclovrrivulet.creel.compat.Compat;
 
-/** (0.22.0) Fish Spawn, creel:fish_spawn (docs/SPAWN.md): the eggs a pair of our fish lays on the water's surface when bred
- *  (entity.FishBreeding). It is vanilla's frogspawn in all it does (FrogspawnBlock, read from the 26.3 jar): it lies in the air block
- *  over water (the fluid there in minecraft:supports_frogspawn, or the block in the block tag of that name, and no fluid in its own
- *  block) and goes when that support goes; a falling block breaks it; no collision, broken at once, frogspawn's sounds, popped by a
- *  piston, washed away by flowing water (the block tag minecraft:washed_away_by_fluids, as frogspawn); it drops nothing. 0.23.0: one
- *  item for creative mode (item.FishSpawnItem, the species in its block_state component), placed on water as frogspawn's, and given
- *  by pick-block; it cannot be had in survival. It hatches on one scheduled tick, 3600 to 11999 ticks after it is placed
- *  (frogspawn's own numbers), into 1 to 3 fish of its species in the water under it. Nothing ticks in between: no block entity, no
- *  random ticks.
- *
- *  Its state: the species (SPECIES, every fish that breeds) and, for the picture's bleed-out, whether each side touches another Fish
- *  Spawn of any species (NORTH, EAST, SOUTH, WEST), kept up to date as a fence keeps its connections: set on placement from the
- *  neighbours (Block.updateFromNeighbourShapes) and changed in updateShape when a neighbour changes; nothing polls. The picture
- *  (tools/spawn_art.py) is a multipart blockstate: the jelly and eggs always, a fringe on each open side, a corner where two sides beside
- *  each other are open. */
 public class FishSpawnBlock extends Block {
     public static final SpeciesProperty SPECIES = new SpeciesProperty("species");
     public static final BooleanProperty NORTH = PipeBlock.NORTH, EAST = PipeBlock.EAST, SOUTH = PipeBlock.SOUTH, WEST = PipeBlock.WEST;
-    /** frogspawn's: a column 16 wide, 1.5 high */
     private static final VoxelShape SHAPE = Compat.column(16.0, 0.0, 1.5);
-    /** frogspawn's hatch delay: RandomSource.nextInt(3600, 12000) */
     public static final int MIN_HATCH_DELAY = 3600, MAX_HATCH_DELAY = 12000;
-    /** how many fish hatch: 1 to 3 (the owner's numbers; frogspawn gives 2 to 5 tadpoles) */
     public static final int MIN_HATCH = 1, MAX_HATCH = 3;
-    /** Where a bred pair's spawn may go (lay): the columns up to SEARCH_RADIUS blocks each way from the pair's midpoint (7 x 7), each
-     *  read upward from the midpoint's height through water, at most SEARCH_RISE blocks, to its surface. */
     public static final int SEARCH_RADIUS = 3, SEARCH_RISE = 16;
 
     public FishSpawnBlock(Properties properties) {
@@ -86,7 +66,6 @@ public class FishSpawnBlock extends Block {
         return SHAPE;
     }
 
-    /** frogspawn's: on water (or a block that supports frogspawn), with no fluid in its own block */
     @Override
     protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         return mayPlaceOn(level, pos.below());
@@ -97,8 +76,6 @@ public class FishSpawnBlock extends Block {
         return Compat.supportsFrogspawn(level, below) && here.is(Fluids.EMPTY);
     }
 
-    /** the hatch is scheduled once, when the block first appears: not again when only its sides change (a neighbour's spawn came or
-     *  went), so a patch growing round it does not put its hatch off */
     @Override
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean movedByPiston) {
         if (!old.is(this)) {
@@ -106,8 +83,6 @@ public class FishSpawnBlock extends Block {
         }
     }
 
-    /** frogspawn's (gone, without drops, when its support goes), and the sides: a side is true while another Fish Spawn of any species
-     *  is beside it */
     @Override
     protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction dir,
                                      BlockPos neighborPos, BlockState neighbor, RandomSource random) {
@@ -121,7 +96,6 @@ public class FishSpawnBlock extends Block {
         return super.updateShape(state, level, ticks, pos, dir, neighborPos, neighbor, random);
     }
 
-    /** the property of a horizontal side, null up and down */
     public static BooleanProperty side(Direction dir) {
         return switch (dir) {
             case NORTH -> NORTH;
@@ -132,7 +106,6 @@ public class FishSpawnBlock extends Block {
         };
     }
 
-    /** frogspawn's: the scheduled tick breaks it if it lost its support, else it hatches */
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (!this.canSurvive(state, level, pos)) {
@@ -142,7 +115,6 @@ public class FishSpawnBlock extends Block {
         }
     }
 
-    /** frogspawn's: a falling block breaks it */
     @Override
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effects, boolean first) {
         if (Compat.isType(entity, Compat.FALLING_BLOCK)) {
@@ -150,11 +122,6 @@ public class FishSpawnBlock extends Block {
         }
     }
 
-    /** The hatch, as frogspawn's: the block is broken (without drops) with frogspawn's hatching sound, and 1 to 3 fish of its species
-     *  come in the water just under it, of the smallest size class at the low end of its wobble (Sizes.hatchling), which they keep, as
-     *  every fish keeps its size. They are kept as a fish released from a bucket is (AbstractFish.setFromBucket): they never despawn and
-     *  are outside the spawner's budgets, as a bucketed fish is (habitat.FishSpawner.present counts only fish neither named nor kept);
-     *  otherwise ordinary fish, caught, bucketed and bred as any. Public for the test hook (a forced hatch); returns the fish. */
     public List<FishEntity> hatch(ServerLevel level, BlockPos pos, BlockState state, RandomSource random) {
         level.destroyBlock(pos, false);
         level.playSound(null, pos, SoundEvents.FROGSPAWN_HATCH, SoundSource.BLOCKS, 1.0F, 1.0F);
@@ -173,7 +140,6 @@ public class FishSpawnBlock extends Block {
             }
             fish.setSize(Size.SMALL, factor, true);
             fish.setFromBucket(true);
-            // in the water block under the spawn, wholly under its surface where it is deep enough (a source's surface is 8/9 up)
             double y = pos.getY() - 1 + Math.max(0.05, 0.85 - fish.getBbHeight());
             fish.snapTo(pos.getX() + offset(random), y, pos.getZ() + offset(random), random.nextInt(1, 361), 0.0F);
             level.addFreshEntity(fish);
@@ -182,16 +148,10 @@ public class FishSpawnBlock extends Block {
         return out;
     }
 
-    /** frogspawn's tadpole offset: somewhere in the middle of the block */
     private static double offset(RandomSource random) {
         return Mth.clamp(random.nextDouble(), 0.2, 0.8);
     }
 
-    /** Where a bred pair's spawn goes (0.23.0: found when the pair meet, entity.FishMating; placed later by place): the nearest
-     *  place to their midpoint where it may lie, in the columns up to SEARCH_RADIUS blocks each way, each read upward from the
-     *  midpoint's block through water (or a waterlogged block) for at most SEARCH_RISE blocks: the first block that is not water ends
-     *  the column; it is the place if it may hold the spawn (placeable), else the column has none (ice, a roof, a lily pad, spawn
-     *  already there). At most 7 x 7 x 17 block reads, once per pairing. Null when there is no place. */
     public BlockPos find(ServerLevel level, Vec3 mid) {
         BlockPos best = null;
         double bestD = Double.MAX_VALUE;
@@ -222,14 +182,11 @@ public class FishSpawnBlock extends Block {
         return best;
     }
 
-    /** whether the spawn may be laid at a block: air over a water source, where it survives (canSurvive) */
     public boolean placeable(LevelReader level, BlockPos at) {
         return level.getBlockState(at).isAir() && level.getFluidState(at.below()).isSourceOfType(Fluids.WATER)
             && this.defaultBlockState().canSurvive(level, at);
     }
 
-    /** Lays the spawn at a place find gave: with its sides set from its neighbours, a block-place game event and the frog's laying
-     *  sound. False (nothing laid) when the place is no longer placeable (something came there since it was found). */
     public boolean place(ServerLevel level, BlockPos at, Species species, Entity layer) {
         if (!this.placeable(level, at)) {
             return false;
@@ -241,20 +198,16 @@ public class FishSpawnBlock extends Block {
         return true;
     }
 
-    /** find and place at once (the test hooks); returns where, or null */
     public BlockPos lay(ServerLevel level, Vec3 mid, Species species, Entity layer) {
         BlockPos at = this.find(level, mid);
         return at != null && this.place(level, at, species, layer) ? at : null;
     }
 
-    /** (0.23.0) placed by hand (the item, item.FishSpawnItem, as frogspawn's): its sides set from its neighbours at once; the species
-     *  comes after from the stack's block_state component, as BlockItem applies it */
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return Block.updateFromNeighbourShapes(this.defaultBlockState(), context.getLevel(), context.getClickedPos());
     }
 
-    /** (0.23.0) pick-block (creative only, as vanilla's) gives the item of this block's species */
     @Override
     protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
         return FishSpawnItem.of(state.getValue(SPECIES));

@@ -9,8 +9,6 @@ import io.github.esclovrrivulet.creel.CreelMod;
 import io.github.esclovrrivulet.creel.entity.FishEntity;
 import io.github.esclovrrivulet.creel.fish.Species;
 
-/** Any fish, as vanilla's cod renderer: the whole fish yaws against the tail's beat, and lies on its side out of water (FishSwim.turn).
- *  The species gives the texture, the scale (the model is drawn as built and scaled about its feet) and the shadow. */
 public class FishRenderer extends MobRenderer<FishEntity, LivingEntityRenderState, FishModel> {
     private final Species species;
     private final Identifier texture;

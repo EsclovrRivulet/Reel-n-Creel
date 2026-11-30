@@ -5,8 +5,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import io.github.esclovrrivulet.creel.client.RodHolder;
 
-/** (0.16.4) Client only: two fields on every player, the rods' animation state (client.RodHolder: RodFlex's and RodAnim's). No
- *  injection, so nothing here can clash with another mod. */
 @Mixin(Player.class)
 public abstract class PlayerRodStateMixin implements RodHolder {
     @Unique

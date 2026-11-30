@@ -18,22 +18,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import io.github.esclovrrivulet.creel.fishing.CastingHook;
 
-/** Vanilla's fishing hook, changed only for our rods' own hook (fishing.CastingHook) and left exactly as it is for vanilla's rod:
- *  - catchingFish (the wait, the bite and vanilla's loot) is switched off for our hook, which runs its own bite instead;
- *  - shouldStopFishing asks our hook (it checks for the rod the line was cast with in hand where vanilla checks for its own rod);
- *  - when a hook takes or loses an entity while bobbing (only ours ever does: vanilla's takes one only in flight), it goes back to
- *    flying, so vanilla's own tick moves it on to riding the fish, or lets it fall back to the water. This runs on the client too, where
- *    our hook is an ordinary vanilla hook, so the bobber is seen riding the fish;
- *  - (0.14.0) one byte of synced data, since 0.16.2 the fish's level alone (fishing.HookLevel), written only by our hook; on
- *    vanilla's it stays 0 and is never sent. */
 @Mixin(FishingHook.class)
 public abstract class FishingHookMixin implements HookLevel {
     @Shadow
     @Final
     private static EntityDataAccessor<Integer> DATA_HOOKED_ENTITY;
 
-    /** (0.14.0) the fight's byte (since 0.16.2 the fish's level, HookLevel): defined after vanilla's own two (this initialiser runs at the end of the
-     *  class's static initialiser), so its id is the same on the server and on every client */
     @Unique
     private static final EntityDataAccessor<Byte> CREEL$LEVEL = SynchedEntityData.defineId(FishingHook.class, EntityDataSerializers.BYTE);
 

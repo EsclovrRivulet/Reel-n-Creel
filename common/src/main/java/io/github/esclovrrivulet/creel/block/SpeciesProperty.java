@@ -9,10 +9,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** (0.22.0) The species a Fish Spawn block was laid by, as a block state property: its values are the ids of every fish that breeds
- *  (Species.breeds: every fish with a spawn family, so all but the giants), in the species table's order. A property of plain strings
- *  rather than an enum, so the list follows the generated FishTable and a fish added later needs only its "spawn" in tools/fish.json.
- *  The saved world keeps the id by name (as any block state property), so the order may change without harm. */
 public final class SpeciesProperty extends Property<String> {
     private final List<String> values;
     private final Map<String, Integer> index = new HashMap<>();

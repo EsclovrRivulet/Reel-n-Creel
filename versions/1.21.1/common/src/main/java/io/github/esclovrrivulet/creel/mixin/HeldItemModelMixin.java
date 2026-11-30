@@ -15,15 +15,6 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import io.github.esclovrrivulet.creel.client.HeldRodModels;
 
-/** (1.21.1 build only) Client only, cosmetic, optional. ItemRenderer.render(stack, context, left hand, pose, buffers, light, overlay,
- *  model) draws every item, with the model already picked for it; for our rods and vanilla's three sticks:
- *  - at its head, the model argument becomes the held model in any context but the inventory, the ground and a frame
- *    (client.HeldRodModels.held: what 26.x's item definitions do). A @ModifyVariable on the argument: it chains with other mods and
- *    leaves any other item's model as it was given;
- *  - just after the display transform (the call's first PoseStack.translate, the -0.5 that puts the model's corner at the origin, which
- *    26.x's ItemTransform.apply ends with), our rod's own animation turns it (client.RodAnim; 26.x: ItemLayerRenderStateMixin);
- *  - just before the pose is popped, the pose it was drawn with is captured for the line's start (client.RodPose).
- *  The same three places in NeoForge's patched copy of the method. Nothing is replaced; every injection is optional. */
 @Mixin(ItemRenderer.class)
 public abstract class HeldItemModelMixin {
     @Unique

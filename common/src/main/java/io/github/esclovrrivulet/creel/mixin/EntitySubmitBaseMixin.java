@@ -12,10 +12,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import io.github.esclovrrivulet.creel.client.RodPose;
 
-/** Client only, cosmetic, optional (0.12.3). The pose and offset the local player is submitted with, in whatever pass draws it: the
- *  world's (pose bare, offset from the camera) or a shader's shadow pass (pose turned to the sun's view). client.RodPose measures our
- *  rod's third-person tip from them, so the tip is a point relative to the player in every pass and no pass can spoil another's.
- *  Read only, at the head and the return of the call; nothing is replaced. */
 @Mixin(EntityRenderDispatcher.class)
 public abstract class EntitySubmitBaseMixin {
     @Inject(method = "submit(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;Lnet/minecraft/client/renderer/state/level/CameraRenderState;DDDLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;)V",

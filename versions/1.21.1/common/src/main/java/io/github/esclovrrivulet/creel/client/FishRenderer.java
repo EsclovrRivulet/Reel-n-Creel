@@ -8,9 +8,6 @@ import io.github.esclovrrivulet.creel.CreelMod;
 import io.github.esclovrrivulet.creel.entity.FishEntity;
 import io.github.esclovrrivulet.creel.fish.Species;
 
-/** FishRenderer for MINECRAFT 1.21.1 (replaces common/.../client/FishRenderer.java in the 1.21.1 build): the same renderer in 1.21.1's
- *  renderer class, which draws from the entity itself (26.x: from a render state). The turn is FishSwim's, as on 26.x; ageInTicks is
- *  1.21.1's "bob" (the entity's ticks and the partial tick, what 26.x's render state holds). */
 public class FishRenderer extends MobRenderer<FishEntity, FishModel> {
     private final Species species;
     private final ResourceLocation texture;

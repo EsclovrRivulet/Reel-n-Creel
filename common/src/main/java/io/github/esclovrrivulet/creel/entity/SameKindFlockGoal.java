@@ -6,10 +6,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.goal.Goal;
 import org.slf4j.Logger;
 
-/** Vanilla's FollowFlockLeaderGoal with one change: it gathers fish of the mob's own EntityType, where vanilla's gathers every
- *  entity of the mob's Java class, and all the mod's fish share FishEntity, so a perch would school with a trout. Same intervals:
- *  a look round every 200-219 ticks (halved by reducedTickDelay, as vanilla's), a new path to the leader every 10, nothing else
- *  per tick. A fish carrying the scoreboard tag "creel_school_log" logs each school it forms, for the server scene test. */
 public class SameKindFlockGoal extends Goal {
     public static final String LOG_TAG = "creel_school_log";
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -48,7 +44,6 @@ public class SameKindFlockGoal extends Goal {
         if (log) {
             List<FishEntity> joined = free.stream().filter(FishEntity::isFollower).toList();
             if (!joined.isEmpty()) {
-                // the check: every fish that just joined is of its leader's kind, and every fish of another kind nearby stayed out
                 List<FishEntity> all = this.mob.level().getEntitiesOfClass(FishEntity.class, this.mob.getBoundingBox().inflate(8.0, 8.0, 8.0));
                 long mixed = joined.stream().filter(f -> f.getType() != leader.getType()).count();
                 long othersNear = all.stream().filter(f -> f.getType() != leader.getType()).count();
@@ -78,6 +73,9 @@ public class SameKindFlockGoal extends Goal {
     public void tick() {
         if (--this.timeToRecalcPath <= 0) {
             this.timeToRecalcPath = this.adjustedTickDelay(10);
+            if (this.mob.followingSeagrass() != null || this.mob.pairing() != null) {
+                return;
+            }
             this.mob.pathToLeader();
         }
     }

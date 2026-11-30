@@ -13,9 +13,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import io.github.esclovrrivulet.creel.habitat.VanillaCaps;
 
-/** The vanilla caps (habitat.VanillaCaps): at the head of vanilla's spawn rules check, which its natural spawner asks before it makes
- *  the entity, a natural spawn of a capped type that has reached its cap is refused. Every other reason, and every uncapped type,
- *  passes straight through to vanilla's own rules. */
 @Mixin(SpawnPlacements.class)
 public abstract class SpawnPlacementsMixin {
     @Inject(method = "checkSpawnRules", at = @At("HEAD"), cancellable = true)

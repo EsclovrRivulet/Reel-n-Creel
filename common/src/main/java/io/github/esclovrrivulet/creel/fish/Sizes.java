@@ -19,14 +19,9 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.Optional;
 
-/** The size roll (docs/SIZES.md), read from data/creel/sizes.json whenever data packs load (server start and /reload); a datapack may
- *  override the file. Each size class has a factor and a weight; "tiers" may give a size tier weights of its own (the giant tier has
- *  no trophy, its share goes to large); "wobble" is the random spread round each factor (0.04: plus or minus 4%). A bad file keeps
- *  the defaults below. A fish keeps the factor it rolled, so a change here touches only fish that appear afterwards. */
 public final class Sizes {
     private static final Logger LOG = LoggerFactory.getLogger("creel");
 
-    /** the roll as loaded: factor and weight per size, weights per tier where a tier has its own, the wobble */
     public record Table(Map<Size, Float> scale, Map<Size, Integer> weight, Map<Tier, Map<Size, Integer>> tierWeight, float wobble) {
         Map<Size, Integer> weights(Tier t) {
             return this.tierWeight.getOrDefault(t, this.weight);
@@ -43,23 +38,19 @@ public final class Sizes {
 
     private Sizes() {}
 
-    /** the factor a size class gives, without wobble */
     public static float scale(Size s) {
         return current.scale().get(s);
     }
 
-    /** the random spread round each factor (0.04: plus or minus 4%) */
     public static float wobble() {
         return current.wobble();
     }
 
-    /** (0.22.0) the factor of a fish hatched from Fish Spawn: the smallest class at the low end of its wobble (block.FishSpawnBlock) */
     public static float hatchling() {
         Table t = current;
         return t.scale().get(Size.SMALL) * (1.0F - t.wobble());
     }
 
-    /** one roll for a fish of that tier: the size class by weight, the factor with its wobble */
     public static Rolled roll(Tier tier, RandomSource r) {
         Table t = current;
         Map<Size, Integer> w = t.weights(tier);
@@ -84,12 +75,10 @@ public final class Sizes {
 
     public record Rolled(Size size, float factor) {}
 
-    /** a fish's full health at a size: its tier's health times the factor to the power 1.5, rounded, at least 1 */
     public static float health(float tierHealth, float factor) {
         return Math.max(1, Math.round(tierHealth * Math.pow(factor, 1.5)));
     }
 
-    /** for /creel census and the README: the roll in words */
     public static String text() {
         Table t = current;
         StringBuilder sb = new StringBuilder();
@@ -147,10 +136,8 @@ public final class Sizes {
         return new Table(scale, weight, tiers, wobble);
     }
 
-    /** the id this data reload listener is registered under (CreelMod.dataReloadListeners) */
     public static final Identifier RELOAD_ID = Identifier.fromNamespaceAndPath(CreelMod.MOD_ID, "sizes");
     private static final Identifier FILE = Identifier.fromNamespaceAndPath(CreelMod.MOD_ID, "sizes.json");
-    /** reads the data at every data (re)load (the loader part registers it under RELOAD_ID) */
     public static final PreparableReloadListener RELOADER = new SimplePreparableReloadListener<Table>() {
         @Override
         protected Table prepare(ResourceManager manager, ProfilerFiller profiler) {

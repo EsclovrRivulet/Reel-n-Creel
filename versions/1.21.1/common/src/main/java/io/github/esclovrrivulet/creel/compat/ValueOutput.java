@@ -2,8 +2,6 @@ package io.github.esclovrrivulet.creel.compat;
 
 import net.minecraft.nbt.CompoundTag;
 
-/** (1.21.1 build only) 26.x saves an entity's data through a ValueOutput; 1.21.1 writes a CompoundTag. This stands in for 26.x's class
- *  (versions/1.21.1/java_renames.txt points the main tree's import here) with the calls the main tree makes, each the tag's own. */
 public final class ValueOutput {
     private final CompoundTag tag;
 

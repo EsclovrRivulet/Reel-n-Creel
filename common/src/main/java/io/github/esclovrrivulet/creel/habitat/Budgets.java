@@ -18,14 +18,9 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.Optional;
 
-/** The five spawn budgets (docs/HABITAT.md section 4), read from data/creel/budgets.json whenever data packs load (server start and
- *  /reload); a datapack may override the file. Each size class: the most fish of it within FishSpawner.RANGE of a player, and the
- *  size of its schools (a species' own "school" in its data file overrides that). A class missing from the file, or a bad file, keeps
- *  the defaults below. */
 public final class Budgets {
     private static final Logger LOG = LoggerFactory.getLogger("creel");
 
-    /** one class's budget: at most max fish round a player, schools of schoolMin to schoolMax */
     public record Budget(int max, int schoolMin, int schoolMax) {
         public String text() {
             return this.max + " fish, schools of " + (this.schoolMin == this.schoolMax ? "" + this.schoolMin : this.schoolMin + " to " + this.schoolMax);
@@ -66,10 +61,8 @@ public final class Budgets {
         return out;
     }
 
-    /** the id this data reload listener is registered under (CreelMod.dataReloadListeners) */
     public static final Identifier RELOAD_ID = Identifier.fromNamespaceAndPath(CreelMod.MOD_ID, "budgets");
     private static final Identifier FILE = Identifier.fromNamespaceAndPath(CreelMod.MOD_ID, "budgets.json");
-    /** reads the data at every data (re)load (the loader part registers it under RELOAD_ID) */
     public static final PreparableReloadListener RELOADER = new SimplePreparableReloadListener<Map<SizeClass, Budget>>() {
         @Override
         protected Map<SizeClass, Budget> prepare(ResourceManager manager, ProfilerFiller profiler) {

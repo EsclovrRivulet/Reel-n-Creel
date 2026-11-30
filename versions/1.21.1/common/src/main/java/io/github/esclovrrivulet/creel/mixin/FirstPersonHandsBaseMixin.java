@@ -10,9 +10,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import io.github.esclovrrivulet.creel.client.RodPose;
 
-/** FirstPersonHandsBaseMixin for MINECRAFT 1.21.1 (replaces the base copy in the 1.21.1 build; what it does is described there). 1.21.1
- *  draws the hands with ItemInHandRenderer.renderHandsWithItems(float, PoseStack, BufferSource, LocalPlayer, int), as 26.1.2 does but
- *  into a buffer source rather than a submit collector. Read only, at the head and the return of the call. */
 @Mixin(ItemInHandRenderer.class)
 public abstract class FirstPersonHandsBaseMixin {
     @Inject(method = "renderHandsWithItems", at = @At("HEAD"), require = 0, expect = 0)

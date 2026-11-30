@@ -9,14 +9,8 @@ import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.Map;
 
-/** Where one species lives, as its data file says (data/creel/fish/<id>.json, generated from tools/habitat.json; a datapack may
- *  override it): whether it appears naturally at all, the water grade it needs and the least depth of water (blocks from surface to
- *  floor at the spot; large fish 4, the biggest 6, others 1), its weight against the other fish of its size class (10, or less for a
- *  rare find), its own school size if it has one (schoolMin 0 when not: its size class's school size applies, see Budgets), and its
- *  places, each class with the temperature bands it takes there. */
 public record FishHabitat(boolean enabled, Grade grade, int minDepth, int weight, int schoolMin, int schoolMax, Map<Place, EnumSet<Band>> places) {
 
-    /** whether the fish may appear in water of this class, band, grade and depth */
     public boolean accepts(Place place, Band band, Grade water, int depth) {
         if (!this.enabled || place == null || band == null || !water.suits(this.grade) || depth < this.minDepth) {
             return false;
@@ -25,7 +19,6 @@ public record FishHabitat(boolean enabled, Grade grade, int minDepth, int weight
         return bands != null && bands.contains(band);
     }
 
-    /** whether the fish takes any of these classes at all (the cheap first test, before the water is looked at) */
     public boolean takesAny(Collection<Place> classes) {
         if (!this.enabled) {
             return false;
@@ -38,18 +31,15 @@ public record FishHabitat(boolean enabled, Grade grade, int minDepth, int weight
         return false;
     }
 
-    /** whether the data gives the species a school size of its own (else its size class's applies) */
     public boolean ownSchool() {
         return this.schoolMin > 0;
     }
 
-    /** whether the fish takes this class and band, whatever the water (what a biome can offer) */
     public boolean takes(Place place, Band band) {
         EnumSet<Band> bands = this.places.get(place);
         return this.enabled && bands != null && bands.contains(band);
     }
 
-    /** reads a data file; unknown classes, bands or grades are an error, so a typo in a datapack shows in the log */
     public static FishHabitat parse(JsonObject json) {
         boolean enabled = !json.has("enabled") || json.get("enabled").getAsBoolean();
         Grade grade = Grade.byKey(json.get("grade").getAsString());
@@ -92,7 +82,6 @@ public record FishHabitat(boolean enabled, Grade grade, int minDepth, int weight
         return new FishHabitat(enabled, grade, minDepth, weight, min, max, places);
     }
 
-    /** "fresh cool+temperate, swamp warm" */
     public String placesText() {
         StringBuilder sb = new StringBuilder();
         for (Map.Entry<Place, EnumSet<Band>> e : this.places.entrySet()) {

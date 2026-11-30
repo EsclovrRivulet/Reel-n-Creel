@@ -12,10 +12,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import io.github.esclovrrivulet.creel.client.HeldRodModels;
 
-/** (1.21.1 build only) Client only, cosmetic, optional: who holds the item being drawn. ItemInHandRenderer.renderItem draws every item
- *  held by an entity (first person, third person, on the head) and knows the entity; the item renderer it calls does not, but a held
- *  rod's model is chosen by its holder's state (client.HeldRodModels). The entity is kept from the head of the call to its return.
- *  Read only; nothing is replaced. (26.x has the holder on the item render state: ItemOwner.) */
 @Mixin(ItemInHandRenderer.class)
 public abstract class HeldItemOwnerMixin {
     @Inject(method = "renderItem(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;ZLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",

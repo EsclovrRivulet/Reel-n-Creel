@@ -23,12 +23,10 @@ import io.github.esclovrrivulet.creel.CreelMod;
 
 import java.lang.reflect.Method;
 
-/** The Fabric entry point: Fabric's registries and events wired to the loader-neutral steps and event bodies in CreelMod (common/),
- *  in the order 0.17.1 ran them in, so ids, registration order and behaviour are those of the Fabric-only mod. */
 public class CreelFabric implements ModInitializer {
     @Override
     public void onInitialize() {
-        CreelMod.registerBlocks((id, block) -> Registry.register(BuiltInRegistries.BLOCK, id, block));      // 0.22.0: Fish Spawn
+        CreelMod.registerBlocks((id, block) -> Registry.register(BuiltInRegistries.BLOCK, id, block));
         CreelMod.registerEntityTypes((id, type) -> Registry.register(BuiltInRegistries.ENTITY_TYPE, id, type));
         for (CreelMod.SpawnPlacement p : CreelMod.spawnPlacements()) {
             registerSpawnPlacement(p);
@@ -42,7 +40,7 @@ public class CreelFabric implements ModInitializer {
         ServerLifecycleEvents.SERVER_STARTING.register(CreelMod::onServerStarting);
         UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
             CreelMod.onUseEntity(player, level, entity);
-            return InteractionResult.PASS;          // never takes the interaction: vanilla's own runs on
+            return InteractionResult.PASS;
         });
         ServerTickEvents.END_SERVER_TICK.register(CreelMod::onEndServerTick);
         ServerEntityEvents.ENTITY_LOAD.register(CreelMod::onEntityLoad);
@@ -51,8 +49,6 @@ public class CreelFabric implements ModInitializer {
         ServerLifecycleEvents.SERVER_STOPPED.register(CreelMod::onServerStopped);
         CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> CreelMod.registerCommands(dispatcher));
 
-        // Fabric's builder places a mod's tab among the pages; the tab is filled through Fabric's output, since vanilla's
-        // CreativeModeTab.Output is not open to a mod's own displayItems
         CreelMod.registerCreativeTab(FabricCreativeModeTab.builder(), (id, tab) -> Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id, tab));
         CreativeModeTabEvents.modifyOutputEvent(CreelMod.CREATIVE_TAB).register(output -> {
             for (ItemStack stack : CreelMod.creativeTabContents()) {
@@ -61,9 +57,6 @@ public class CreelFabric implements ModInitializer {
         });
     }
 
-    /** Vanilla's SpawnPlacements.register is private; Fabric widens it at run time only (its access widener), so javac, compiling
-     *  against the plain game jar, cannot see it: called by reflection, as Fabric's own mob builder calls it. A failure stops the
-     *  game's start, since a fish type without its placement would not spawn as it should. */
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static void registerSpawnPlacement(CreelMod.SpawnPlacement p) {
         try {

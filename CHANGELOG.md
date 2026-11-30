@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1, for Minecraft 26.3, 26.2, 26.1, 26.1.1, 26.1.2 and 1.21.1
+
+- Updated the models and textures of the Bluefin Tuna, Yellowfin Tuna and Tarpon
+- Fixed a bug where fed fish stayed distracted by held seagrass and did not breed
+- Fixed a bug where fish lured by seagrass twitched while following the player
+
 ## 1.0.0, for Minecraft 1.21.1
 
 - Reel n Creel now also runs on Minecraft 1.21.1, on both Fabric and NeoForge, with the same fish, rods, fight, foods,

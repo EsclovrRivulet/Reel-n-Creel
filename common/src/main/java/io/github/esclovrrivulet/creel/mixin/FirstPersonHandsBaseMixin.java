@@ -11,10 +11,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import io.github.esclovrrivulet.creel.client.RodPose;
 
-/** Client only, cosmetic, optional (0.12.3). The pose the first-person hands start from, whoever draws them: vanilla starts it from
- *  the inverse camera rotation with the view bobbing in it, Iris's hand pass from a bare pose stack with the bobbing in its projection.
- *  client.RodPose measures our rod's tip from this pose, so the line's start no longer depends on either convention. Read only, at the
- *  head and the return of the call; nothing is replaced. */
 @Mixin(FirstPersonHandsAndItemsRenderer.class)
 public abstract class FirstPersonHandsBaseMixin {
     @Inject(method = "submitHandsWithItems", at = @At("HEAD"), require = 0, expect = 0)

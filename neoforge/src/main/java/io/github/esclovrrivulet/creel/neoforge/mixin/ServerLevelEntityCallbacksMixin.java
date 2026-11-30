@@ -10,10 +10,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import io.github.esclovrrivulet.creel.neoforge.CreelNeoForge;
 
-/** An entity loaded into, or unloaded from, a server level (CreelMod.onEntityLoad / onEntityUnload: the vanilla caps' counts), at the
- *  same two points Fabric's ServerEntityEvents.ENTITY_LOAD and ENTITY_UNLOAD fire: the end of the level's onTrackingStart and the start
- *  of its onTrackingEnd. NeoForge's EntityJoinLevelEvent fires elsewhere (once, when the entity is added, not again when its chunk comes
- *  back into range and it is tracked again), so the counts would drift from the Fabric build's. */
 @Mixin(targets = "net.minecraft.server.level.ServerLevel$EntityCallbacks")
 public abstract class ServerLevelEntityCallbacksMixin {
     @Shadow

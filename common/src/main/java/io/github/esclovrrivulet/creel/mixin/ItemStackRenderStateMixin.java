@@ -7,8 +7,6 @@ import org.spongepowered.asm.mixin.Unique;
 import io.github.esclovrrivulet.creel.client.HeldRodMark;
 import io.github.esclovrrivulet.creel.fishing.RodTable;
 
-/** Client only: four fields on vanilla's item render state, which of our rods it draws, for whom and (0.13.0) bent to which step
- *  (client.HeldRodMark). No injection, so nothing here can clash with another mod. */
 @Mixin(ItemStackRenderState.class)
 public abstract class ItemStackRenderStateMixin implements HeldRodMark {
     @Unique

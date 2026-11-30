@@ -9,9 +9,6 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import io.github.esclovrrivulet.creel.client.RodAnim;
 import io.github.esclovrrivulet.creel.fishing.CastingRodItem;
 
-/** FirstPersonSwingMixin for MINECRAFT 26.1.2 (replaces the base copy in the 26.1.2 build; what it does is described there). 26.1.2's arm is
- *  drawn by ItemInHandRenderer.renderArmWithItem (26.3: FirstPersonHandsAndItemsRenderer); its third float argument is the same swing
- *  progress, so the same ordinal. */
 @Mixin(ItemInHandRenderer.class)
 public abstract class FirstPersonSwingMixin {
     @ModifyVariable(method = "renderArmWithItem", at = @At("HEAD"), argsOnly = true, ordinal = 2, require = 0, expect = 0)

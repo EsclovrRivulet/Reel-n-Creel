@@ -25,29 +25,11 @@ import io.github.esclovrrivulet.creel.client.RodLine;
 import io.github.esclovrrivulet.creel.compat.Compat;
 import io.github.esclovrrivulet.creel.fishing.CastingRodItem;
 
-/** FishingHookRendererMixin for MINECRAFT 1.21.1 (replaces the base copy in the 1.21.1 build; what it does and its rules are described
- *  there: our rods' line from the rod's tip, drawn as client.RodLine draws it, and their bobber solid, client.RodBobber; vanilla's own
- *  Fishing Rod's too; any other rod's line and bobber untouched). 1.21.1 draws the hook at once, in render(hook, yaw, partialTick,
- *  pose, buffers, light), with no render state to carry the decision, so the decision is made at the head of each call and kept in
- *  this class for that call (render thread):
- *  - at the head: whether the line is ours (the owner holds one of our rods in the holding arm, or vanilla's Fishing Rod) and how taut;
- *  - vanilla's four bobber vertices and its seventeen line segments are left out for our lines (@WrapWithCondition on each call; any
- *    other line calls them as always);
- *  - the line's start: vanilla's hand position (getPlayerHandPos, or whatever another mod made of it) moved to our rod's tip, as 26.x
- *    moves it at the end of extractRenderState (@ModifyExpressionValue on that call);
- *  - just before the call's last pop, our line and our bobber are drawn: the line in the hook's pose, the bobber in the pose vanilla
- *    draws its picture in (scaled by a half) without its turn to the camera, turned about the vertical to face along the line toward
- *    the one fishing; 26.x takes the camera's turn back out of vanilla's pose, which comes to the same pose.
- *  And 26.x's change to vanilla's choice of arm (FishingHookRenderer.getHoldingArm there): 1.21.1 decides the arm inside
- *  getPlayerHandPos (the main arm only for vanilla's rod; NeoForge: any item that can cast), so the side it stores is the main arm's
- *  for one of our rods in the main hand. This is the start used when our rod's tip is not known (another player's rod).
- *  Every injection optional (require = 0); nothing replaced outright. */
 @Mixin(FishingHookRenderer.class)
 public abstract class FishingHookRendererMixin {
     @Unique
     private static final String RENDER = "render(Lnet/minecraft/world/entity/projectile/FishingHook;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V";
 
-    /** the call under way (render thread): whether its line is ours, how taut, and where it starts (null until known) */
     @Unique
     private static boolean creel$ours;
     @Unique
@@ -67,10 +49,9 @@ public abstract class FishingHookRendererMixin {
     private void creel$decide(FishingHook hook, float yaw, float partialTick, PoseStack poseStack, MultiBufferSource buffers, int light,
                               CallbackInfo ci) {
         Player owner = hook.getPlayerOwner();
-        // (0.24.0) ours: one of our rods, or vanilla's own Fishing Rod (its line and bobber drawn as ours; RodLine.lineRod)
         boolean rodOfOurs = owner != null && RodLine.rodHeld(owner) != null;
         creel$ours = owner != null && (rodOfOurs || RodLine.vanillaRodHeld(owner));
-        creel$taut = creel$ours && rodOfOurs ? RodLine.taut(hook, partialTick) : 0.0F;        // vanilla's rod: vanilla's slack curve
+        creel$taut = creel$ours && rodOfOurs ? RodLine.taut(hook, partialTick) : 0.0F;
         creel$start = null;
     }
 
@@ -89,7 +70,6 @@ public abstract class FishingHookRendererMixin {
         if (!creel$ours || owner == null) {
             return hand;
         }
-        // the start as vanilla (or another mod) left it, then moved to our rod's tip
         float swing = Mth.sin(Mth.sqrt(Compat.swingProgress(owner, partialTick)) * Mth.PI);
         creel$start = RodLine.start(owner, swing, partialTick, hand);
         return creel$start;
@@ -110,7 +90,6 @@ public abstract class FishingHookRendererMixin {
             return;
         }
         Vec3 offset = creel$start.subtract(hook.getPosition(partialTick).add(0.0, 0.25, 0.0));
-        // the hook's drawn place in the world, the pose's origin (as the entity is placed: between its old and new position)
         double hx = Mth.lerp(partialTick, hook.xOld, hook.getX()), hy = Mth.lerp(partialTick, hook.yOld, hook.getY());
         double hz = Mth.lerp(partialTick, hook.zOld, hook.getZ());
         RodLine.draw((float) offset.x, (float) offset.y, (float) offset.z, hx, hy, hz, light, creel$taut, poseStack.last(),
