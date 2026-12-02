@@ -194,6 +194,7 @@ public final class CreelMod {
         Map<Identifier, PreparableReloadListener> out = new LinkedHashMap<>();
         out.put(Sizes.RELOAD_ID, Sizes.RELOADER);
         out.put(FishingData.RELOAD_ID, FishingData.RELOADER);
+        out.put(io.github.esclovrrivulet.creel.entity.school.SchoolData.RELOAD_ID, io.github.esclovrrivulet.creel.entity.school.SchoolData.RELOADER);
         out.put(HabitatData.RELOAD_ID, HabitatData.RELOADER);
         out.put(Budgets.RELOAD_ID, Budgets.RELOADER);
         out.put(VanillaCaps.RELOAD_ID, VanillaCaps.RELOADER);

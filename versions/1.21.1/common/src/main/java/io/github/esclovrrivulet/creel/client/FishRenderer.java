@@ -27,6 +27,12 @@ public class FishRenderer extends MobRenderer<FishEntity, FishModel> {
     protected void setupRotations(FishEntity fish, PoseStack pose, float ageInTicks, float bodyRot, float partialTick, float scale) {
         super.setupRotations(fish, pose, ageInTicks, bodyRot, partialTick, scale);
         FishSwim.turn(pose, this.species.rig(), ageInTicks, fish.isInWater());
+        float noseUp = fish.pitchUp(partialTick);
+        if (noseUp != 0.0F) {
+            pose.translate(0.0F, 0.15F, 0.0F);
+            io.github.esclovrrivulet.creel.compat.ClientCompat.rotateDegrees(pose, com.mojang.math.Axis.XP, noseUp);
+            pose.translate(0.0F, -0.15F, 0.0F);
+        }
     }
 
     @Override

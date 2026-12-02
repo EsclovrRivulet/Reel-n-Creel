@@ -16,7 +16,8 @@ public final class FightCore {
     double stamina, fullStamina;
     int elapsed, runTicks, pullTicks, pullReeled;
     int runs;
-    int runReeled;
+    int strain;
+    int calmTicks;
 
     public FightCore(RandomSource random, Tier tier) {
         this.random = random;
@@ -105,7 +106,6 @@ public final class FightCore {
         this.line = CastingHook.Line.RUN;
         this.easing = false;
         this.phaseTicks = len;
-        this.runReeled = 0;
         this.runs++;
     }
 
@@ -142,12 +142,19 @@ public final class FightCore {
         int ev = NONE;
         double drain = reeling ? cfg.reeledDrain() : 1.0;
         this.elapsed++;
+        if (this.line != CastingHook.Line.RUN && this.strain > 0 && ++this.calmTicks >= cfg.strainRecoverTicks()) {
+            this.calmTicks = 0;
+            this.strain--;
+        }
         switch (this.line) {
             case RUN -> {
                 this.runTicks++;
                 this.stamina = Math.max(0, this.stamina - drain);
-                this.runReeled = reeling ? this.runReeled + 1 : Math.max(0, this.runReeled - 1);
-                if (this.runReeled >= cfg.snapReelTicks()) {
+                if (reeling) {
+                    this.strain++;
+                    this.calmTicks = 0;
+                }
+                if (this.strain >= cfg.snapReelTicks()) {
                     return SNAP;
                 }
                 if (--this.phaseTicks <= 0) {
@@ -197,8 +204,8 @@ public final class FightCore {
         return ev;
     }
 
-    public int runReeled() {
-        return this.line == CastingHook.Line.RUN ? this.runReeled : 0;
+    public int strain() {
+        return this.strain;
     }
 
     void hold(CastingHook.Line state) {
@@ -208,7 +215,6 @@ public final class FightCore {
         this.line = state;
         if (state == CastingHook.Line.RUN) {
             this.runs++;
-            this.runReeled = 0;
         }
     }
 

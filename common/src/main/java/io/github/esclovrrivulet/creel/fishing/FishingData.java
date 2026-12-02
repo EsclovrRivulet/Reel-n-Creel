@@ -65,7 +65,7 @@ public final class FishingData {
                         Map<Tier, Double> runCap, double restRecover, double reeledDrain, double runSpeed, double tiredSpeed, double restDrag,
                         double runReelGain, double pullReelGain, double beatenReelGain, double endOfLine, int snapDamage, int clickRest,
                         int clickPull, int clickRun, double pitchRest, double pitchPull, double pitchRun, double clickVolume,
-                        double landBelow, double reelPace, int paceTailTicks, int snapReelTicks) {
+                        double landBelow, double reelPace, int paceTailTicks, int snapReelTicks, int strainRecoverTicks) {
         public double stamina(Tier t, Size size) {
             return this.runningTicks.getOrDefault(t, 0) * this.sizeScale.getOrDefault(size, 1.0);
         }
@@ -92,12 +92,12 @@ public final class FishingData {
 
     private static Fight defaultFight() {
         Map<Tier, Integer> run = new EnumMap<>(Tier.class);
-        run.put(Tier.TINY, 0);
-        run.put(Tier.SMALL, 165);
-        run.put(Tier.MEDIUM, 260);
-        run.put(Tier.LARGE, 365);
-        run.put(Tier.VERY_LARGE, 470);
-        run.put(Tier.GIANT, 575);
+        run.put(Tier.TINY, 80);
+        run.put(Tier.SMALL, 250);
+        run.put(Tier.MEDIUM, 420);
+        run.put(Tier.LARGE, 590);
+        run.put(Tier.VERY_LARGE, 770);
+        run.put(Tier.GIANT, 950);
         Map<Size, Double> scale = new EnumMap<>(Size.class);
         scale.put(Size.SMALL, 0.85);
         scale.put(Size.ORDINARY, 1.0);
@@ -108,7 +108,7 @@ public final class FishingData {
             cap.put(t, t == Tier.VERY_LARGE || t == Tier.GIANT ? 0.25 : 0.3);
         }
         return new Fight(run, scale, 30, 90, 15, 30, 0.25, 20, 60, 30, 70, 2.0, 20, 15, 0.35, 0.75, 0.2, 0.3, 0.6, cap, 0.25, 2.0, 1.2,
-            0.6, 0.6, 0.1, 0.5, 1.5, 30.0, 3, 17, 9, 4, 1.8, 1.9, 2.0, 0.6, 0.5, 0.45, 20, 25);
+            0.6, 0.6, 0.1, 0.5, 1.5, 30.0, 3, 17, 9, 4, 1.8, 1.9, 2.0, 0.6, 0.5, 0.45, 20, 19, 5);
     }
 
     private static final Map<Tier, Double> REEL = Map.of(Tier.TINY, 0.12, Tier.SMALL, 0.12, Tier.MEDIUM, 0.105, Tier.LARGE, 0.09,
@@ -367,7 +367,8 @@ public final class FishingData {
             num(o, "beaten_reel_gain", d.beatenReelGain()), Math.min(31.0, num(o, "end_of_line", d.endOfLine())),
             (int) num(o, "snap_damage", d.snapDamage()), (int) click[0], (int) click[1], (int) click[2], pitch[0], pitch[1], pitch[2],
             num(o, "click_volume", d.clickVolume()), num(o, "land_below", d.landBelow()), num(o, "reel_pace", d.reelPace()),
-            (int) num(o, "pace_tail_ticks", d.paceTailTicks()), (int) num(o, "snap_reel_ticks", d.snapReelTicks()));
+            (int) num(o, "pace_tail_ticks", d.paceTailTicks()), (int) num(o, "snap_reel_ticks", d.snapReelTicks()),
+            (int) num(o, "strain_recover_ticks", d.strainRecoverTicks()));
         boolean capsOk = cap.values().stream().allMatch(c -> c > 0 && c < 1);
         if (f.restMin() < 1 || f.restMax() < f.restMin() || f.restMoreMin() < 1 || f.restMoreMax() < f.restMoreMin() || f.pullMin() < 1
             || f.pullMax() < f.pullMin() || f.runMin() < 1 || f.runMax() < f.runMin() || f.lengthSkew() <= 0 || f.easeTicks() < 1
@@ -376,9 +377,9 @@ public final class FishingData {
             || !unit(f.tiredSpeed()) || !unit(f.restDrag()) || f.runReelGain() < 0 || f.pullReelGain() < 0 || f.beatenReelGain() < 0
             || f.endOfLine() < 4 || f.snapDamage() < 0 || f.clickRest() < 1 || f.clickPull() < 1 || f.clickRun() < 1
             || f.pitchRest() <= 0 || f.pitchPull() <= 0 || f.pitchRun() <= 0 || f.clickVolume() < 0 || !unit(f.landBelow())
-            || f.reelPace() < 0 || f.paceTailTicks() < 1 || f.snapReelTicks() < 1) {
+            || f.reelPace() < 0 || f.paceTailTicks() < 1 || f.snapReelTicks() < 1 || f.strainRecoverTicks() < 1) {
             throw new IllegalArgumentException("fight: a number out of range (the stage ticks, ease_ticks, the click ticks and "
-                + "snap_reel_ticks 1 or more, chances, shares, rest_drag, tired_speed and land_below 0..1, run_cap above 0 and below 1, "
+                + "snap_reel_ticks and strain_recover_ticks 1 or more, chances, shares, rest_drag, tired_speed and land_below 0..1, run_cap above 0 and below 1, "
                 + "length_skew above 0, end_of_line 4..31, pitches above 0, pace_tail_ticks 1 or more, the rest 0 or more)");
         }
         return f;

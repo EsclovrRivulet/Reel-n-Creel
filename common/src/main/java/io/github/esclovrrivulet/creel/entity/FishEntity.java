@@ -47,6 +47,53 @@ public class FishEntity extends AbstractSchoolingFish {
 
     public FishEntity(EntityType<? extends FishEntity> type, Level level) {
         super(type, level);
+        this.steer = new io.github.esclovrrivulet.creel.entity.school.SteerMoveControl(this, this.moveControl);
+        this.moveControl = this.steer;
+    }
+
+    private io.github.esclovrrivulet.creel.entity.school.SteerMoveControl steer;
+    private final io.github.esclovrrivulet.creel.entity.school.SchoolMind mind = new io.github.esclovrrivulet.creel.entity.school.SchoolMind();
+
+    public io.github.esclovrrivulet.creel.entity.school.SteerMoveControl steerControl() {
+        return this.steer;
+    }
+
+    public io.github.esclovrrivulet.creel.entity.school.SchoolMind mind() {
+        return this.mind;
+    }
+
+    public void markOnLine() {
+        this.mind.markOnLine(this.level().getGameTime());
+    }
+
+    public boolean landing() {
+        return this.landing;
+    }
+
+    @Override
+    public void aiStep() {
+        super.aiStep();
+        if (this.level().isClientSide()) {
+            this.swimTilt();
+            return;
+        }
+        io.github.esclovrrivulet.creel.entity.school.Schooling.tick(this);
+    }
+
+    private void swimTilt() {
+        this.pitchUpO = this.pitchUp;
+        double dx = this.getX() - this.xo, dy = this.getY() - this.yo, dz = this.getZ() - this.zo;
+        double run = Math.sqrt(dx * dx + dz * dz);
+        float target = this.isInWater() && run + Math.abs(dy) > 0.02
+            ? Mth.clamp((float) (Mth.atan2(dy, Math.max(run, 0.02)) * Mth.RAD_TO_DEG), -TILT_MAX, TILT_MAX) : 0.0F;
+        this.pitchUp = Mth.approachDegrees(this.pitchUp, target, TILT_RATE);
+    }
+
+    private static final float TILT_MAX = 40.0F, TILT_RATE = 4.0F;
+    private float pitchUp, pitchUpO;
+
+    public float pitchUp(float partialTick) {
+        return Mth.lerp(partialTick, this.pitchUpO, this.pitchUp);
     }
 
     private Species species;
@@ -66,6 +113,12 @@ public class FishEntity extends AbstractSchoolingFish {
         this.goalSelector.removeAllGoals(goal -> goal instanceof FollowFlockLeaderGoal);
         if (this.species().schools()) {
             this.goalSelector.addGoal(5, new SameKindFlockGoal(this));
+        }
+        this.goalSelector.removeAllGoals(goal -> goal instanceof net.minecraft.world.entity.ai.goal.AvoidEntityGoal);
+        this.goalSelector.addGoal(2, new io.github.esclovrrivulet.creel.entity.school.Schooling.PlayerAvoid(this));
+        this.goalSelector.addGoal(2, new io.github.esclovrrivulet.creel.entity.school.Schooling.FleeGoal(this));
+        if (io.github.esclovrrivulet.creel.entity.school.Schooling.boids(this)) {
+            this.goalSelector.addGoal(3, new io.github.esclovrrivulet.creel.entity.school.Schooling.SchoolGoal(this));
         }
         if (this.species().breeds()) {
             this.goalSelector.addGoal(1, new FishMating.MatingGoal(this));

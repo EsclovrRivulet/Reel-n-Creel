@@ -185,8 +185,8 @@ public class CastingHook extends FishingHook {
         return this.lastClickGap;
     }
 
-    public int runReeled() {
-        return this.core == null ? 0 : this.core.runReeled();
+    public int strain() {
+        return this.core == null ? 0 : this.core.strain();
     }
 
     public boolean holdState(Line state) {
@@ -416,6 +416,9 @@ public class CastingHook extends FishingHook {
             return;
         }
         this.lineTicks++;
+        if (this.fish instanceof io.github.esclovrrivulet.creel.entity.FishEntity fe) {
+            fe.markOnLine();
+        }
         if (this.line == Line.BITE && this.lineTicks > SHAKE_FREE_TICKS) {
             this.shakeFree();
             return;

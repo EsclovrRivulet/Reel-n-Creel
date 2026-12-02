@@ -98,14 +98,14 @@
   },
   "wind_speed": 0.15,
   "fight": {
-    "_about": "The fight: after the first reel a hooked fish RESTs (calm), and at the end of every stage ROLLS what it does next and for how long: from REST it rests on a little or PULLs; from a PULL it RUNs (taking line: danger, do not reel) or settles back to REST, more likely to run when fresh and when the player reeled through the pull; a RUN always eases off through a PULL-level easing before a rest. Its running time may never pass run_cap of the fight so far. Its stamina (running_ticks by tier times size_scale by size) drains in pulls and runs, faster reeled against; spent, it finishes its stage and is beaten. While the player reels, the reel clicks at the fish's state's gap (click_ticks: rest, pull, run); only reeling a running fish can snap the line: snap_reel_ticks reeled ticks in one run (each tick let go takes one back). A fighting fish is reeled in at a pace that brings it to the bank about as it tires (reel_pace, pace_tail_ticks); a resting fish at the bank with land_below of its stamina or less is landed, a fresher one bolts into a pull. Ticks are game ticks (20 a second). Each number is described in docs/FISHING.md, 'The fight'.",
+    "_about": "The fight: after the first reel a hooked fish RESTs (calm), and at the end of every stage ROLLS what it does next and for how long: from REST it rests on a little or PULLs; from a PULL it RUNs (taking line: danger, do not reel) or settles back to REST, more likely to run when fresh and when the player reeled through the pull; a RUN always eases off through a PULL-level easing before a rest. Its running time may never pass run_cap of the fight so far. Its stamina (running_ticks by tier times size_scale by size) drains in pulls and runs, faster reeled against; spent, it finishes its stage and is beaten. While the player reels, the reel clicks at the fish's state's gap (click_ticks: rest, pull, run); only reeling a running fish can snap the line: each tick reeled in a run adds one to the line's strain, kept for the whole fight (letting go in a run gives nothing back), which recovers one every strain_recover_ticks while the fish is not running; at snap_reel_ticks the line parts. A fighting fish is reeled in at a pace that brings it to the bank about as it tires (reel_pace, pace_tail_ticks); a resting fish at the bank with land_below of its stamina or less is landed, a fresher one bolts into a pull. Ticks are game ticks (20 a second). Each number is described in docs/FISHING.md, 'The fight'.",
     "running_ticks": {
-      "tiny": 0,
-      "small": 165,
-      "medium": 260,
-      "large": 365,
-      "very_large": 470,
-      "giant": 575
+      "tiny": 80,
+      "small": 250,
+      "medium": 420,
+      "large": 590,
+      "very_large": 770,
+      "giant": 950
     },
     "size_scale": {
       "small": 0.85,
@@ -174,7 +174,8 @@
     "land_below": 0.5,
     "reel_pace": 0.45,
     "pace_tail_ticks": 20,
-    "snap_reel_ticks": 25
+    "snap_reel_ticks": 19,
+    "strain_recover_ticks": 5
   },
   "treasure": {
     "_about": "(0.17.0) When a fish is landed with one of these rods there is a chance of a treasure as well, thrown to the player: the rod's 'treasure' above, times (1 + luck_of_the_sea x the rod's Luck of the Sea level). What comes is the loot table data/creel/loot_table/gameplay/fishing/treasure.json. A lost fish gives nothing.",

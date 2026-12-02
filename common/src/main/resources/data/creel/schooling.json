@@ -1,0 +1,74 @@
+{
+  "_about": "Reel n Creel's schooling and fleeing (docs/SCHOOLING.md, where every number is described). 'schooling': the fish whose species school (and have no movement habit of their own) steer by their K ('neighbours') nearest fish of their kind within 'radius' blocks, looked for every 'refresh_ticks' (separation, alignment, cohesion, a wander of their own, the water ahead read every 'look_ticks', off the surface and the floor); false: the leader-and-followers schooling of before. 'fleeing': a fish looks every 'scan_ticks' for the nearest player IN WATER within 'notice' blocks, and startles if they close on it faster than 'calm_speed' blocks a tick or are within 'close' (one in the 'rear_cone' degrees behind it is seen only within 'close'); it bursts away at its 'flee_pace' for up to 'burst_ticks', may burst again 'again_ticks' after a burst began, and passes the alarm on ('wave'); false: vanilla's gentle avoiding of players, as before. 'pace' and 'flee_pace' are blocks a second by size class (a sprint-swimming player makes about 5.6). Ticks are game ticks (20 a second). A datapack may override this file; /reload applies it.",
+  "schooling": true,
+  "fleeing": true,
+  "mix_species": false,
+  "neighbours": 6,
+  "radius": 8.0,
+  "refresh_ticks": 10,
+  "look_ticks": 5,
+  "spacing": 1.8,
+  "spacing_min": 0.6,
+  "weights": {
+    "separation": 2.2,
+    "alignment": 1.0,
+    "cohesion": 0.9,
+    "wander": 0.35,
+    "avoid": 3.0,
+    "depth": 1.5,
+    "flee": 5.0
+  },
+  "wander_turn": 4.0,
+  "wander_pitch": 15.0,
+  "levelling": 0.8,
+  "max_slope": 0.6,
+  "look_ahead": 2.0,
+  "turn": {
+    "calm": 10.0,
+    "flee": 45.0
+  },
+  "pace": {
+    "tiny": 1.4,
+    "small": 1.6,
+    "medium": 1.8,
+    "large": 2.0,
+    "very_large": 2.4,
+    "giant": 2.4
+  },
+  "flee_pace": {
+    "tiny": 8.0,
+    "small": 9.0,
+    "medium": 9.0,
+    "large": 9.0,
+    "very_large": 10.5,
+    "giant": 10.5
+  },
+  "notice_scale": {"tiny": 1.0, "small": 1.0, "medium": 1.0, "large": 1.0, "very_large": 1.7, "giant": 1.9},
+  "notice": 7.0,
+  "close": 3.0,
+  "calm_speed": 0.08,
+  "rear_cone": 60.0,
+  "scan_ticks": 10,
+  "burst_ticks": 30,
+  "again_ticks": 40,
+  "regroup_ticks": 300,
+  "wave": {
+    "delay": 2.0,
+    "hops": 3,
+    "radius": 5.0
+  },
+  "tuning": {
+    "track_beyond": 4.0,
+    "calm_after": 10,
+    "catch_up": 0.6,
+    "burst_accel": 0.35,
+    "away_pace": 1.4,
+    "big_turn": 0.6,
+    "remember": 2.0,
+    "home": 1.75,
+    "sideways": 1.2,
+    "burst_alignment": 0.3,
+    "away_alignment": 0.5,
+    "turn_in_place": 0.15
+  }
+}

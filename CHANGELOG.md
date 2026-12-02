@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2, for Minecraft 26.3, 26.2, 26.1, 26.1.1, 26.1.2 and 1.21.1
+
+- Fish now school by their nearest neighbours and flee from a swimming player
+- Fights are longer for every size, and tiny fish now fight briefly
+- Fixed an exploit where rapidly clicking could land any fish
+
 ## 1.0.1, for Minecraft 26.3, 26.2, 26.1, 26.1.1, 26.1.2 and 1.21.1
 
 - Updated the models and textures of the Bluefin Tuna, Yellowfin Tuna and Tarpon

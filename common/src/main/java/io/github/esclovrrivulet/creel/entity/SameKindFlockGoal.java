@@ -24,6 +24,12 @@ public class SameKindFlockGoal extends Goal {
 
     @Override
     public boolean canUse() {
+        if (io.github.esclovrrivulet.creel.entity.school.Schooling.schoolingOn(this.mob)) {
+            if (this.mob.isFollower()) {
+                this.mob.stopFollowing();
+            }
+            return false;
+        }
         if (this.mob.hasFollowers()) {
             return false;
         }
@@ -35,6 +41,7 @@ public class SameKindFlockGoal extends Goal {
             return false;
         }
         this.nextStartTick = this.nextStartTick(this.mob);
+        io.github.esclovrrivulet.creel.entity.school.Schooling.flockQueries++;
         List<FishEntity> near = this.mob.level().getEntitiesOfClass(FishEntity.class, this.mob.getBoundingBox().inflate(8.0, 8.0, 8.0),
             f -> f.getType() == this.mob.getType() && (f.canBeFollowed() || !f.isFollower()));
         FishEntity leader = near.stream().filter(FishEntity::canBeFollowed).findAny().orElse(this.mob);
@@ -56,7 +63,8 @@ public class SameKindFlockGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
-        return this.mob.isFollower() && this.mob.inRangeOfLeader();
+        return this.mob.isFollower() && this.mob.inRangeOfLeader()
+            && !io.github.esclovrrivulet.creel.entity.school.Schooling.schoolingOn(this.mob);
     }
 
     @Override
@@ -73,9 +81,11 @@ public class SameKindFlockGoal extends Goal {
     public void tick() {
         if (--this.timeToRecalcPath <= 0) {
             this.timeToRecalcPath = this.adjustedTickDelay(10);
-            if (this.mob.followingSeagrass() != null || this.mob.pairing() != null) {
+            if (this.mob.followingSeagrass() != null || this.mob.pairing() != null
+                || io.github.esclovrrivulet.creel.entity.school.Schooling.fleeing(this.mob)) {
                 return;
             }
+            io.github.esclovrrivulet.creel.entity.school.Schooling.flockPaths++;
             this.mob.pathToLeader();
         }
     }

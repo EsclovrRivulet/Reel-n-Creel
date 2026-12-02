@@ -54,3 +54,4 @@ getVillagerData\(\)\.level\(\) => getVillagerData().getLevel()
 [RewardsTest.java] ResourceKey<VillagerProfession> => VillagerProfession
 [CreelTestCommands.java] registry\.get\(ResourceKey\.create\( => registry.getHolder(ResourceKey.create(
 [CreelTestNeoForge.java] CommonHooks\.onInteractEntity\(player, entity, TestLoader\.HAND, entity\.position\(\)\) => CommonHooks.onInteractEntity(player, entity, TestLoader.HAND)
+[SchoolTest.java] \.hurtServer\(s\.level, => .hurt(

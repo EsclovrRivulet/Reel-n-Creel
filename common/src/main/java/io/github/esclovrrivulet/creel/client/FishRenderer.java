@@ -24,15 +24,38 @@ public class FishRenderer extends MobRenderer<FishEntity, LivingEntityRenderStat
         return this.texture;
     }
 
+    public static class TiltState extends LivingEntityRenderState {
+        public float pitchUp;
+    }
+
     @Override
     public LivingEntityRenderState createRenderState() {
-        return new LivingEntityRenderState();
+        return new TiltState();
+    }
+
+    @Override
+    public void extractRenderState(FishEntity fish, LivingEntityRenderState state, float partialTick) {
+        super.extractRenderState(fish, state, partialTick);
+        if (state instanceof TiltState t) {
+            t.pitchUp = fish.pitchUp(partialTick);
+        }
     }
 
     @Override
     protected void setupRotations(LivingEntityRenderState state, PoseStack pose, float bodyRot, float scale) {
         super.setupRotations(state, pose, bodyRot, scale);
         FishSwim.turn(pose, this.species.rig(), state.ageInTicks, state.isInWater);
+        if (state instanceof TiltState t) {
+            pitch(pose, t.pitchUp);
+        }
+    }
+
+    static void pitch(PoseStack pose, float noseUp) {
+        if (noseUp != 0.0F) {
+            pose.translate(0.0F, 0.15F, 0.0F);
+            io.github.esclovrrivulet.creel.compat.ClientCompat.rotateDegrees(pose, com.mojang.math.Axis.XP, noseUp);
+            pose.translate(0.0F, -0.15F, 0.0F);
+        }
     }
 
     @Override
